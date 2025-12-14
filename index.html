@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glúteos de Acero: Transformación y Potencia - TrainerSlide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; background: #000; color: white; }</style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col">
+    <!-- Header -->
+    <div class="bg-gray-900/80 p-4 border-b border-gray-800 flex justify-between items-center z-50">
+        <h1 class="font-bold text-lg">TRAINER<span class="text-yellow-400">SLIDE</span> <span class="text-gray-500 text-sm font-normal">| Glúteos de Acero: Transformación y Potencia</span></h1>
+        <div class="flex gap-2">
+            <button onclick="prevSlide()" id="btnPrev" class="px-4 py-2 bg-gray-800 rounded-full hover:bg-gray-700 disabled:opacity-30 text-sm">Anterior</button>
+            <span id="counter" class="px-3 py-2 font-mono text-yellow-400">1 / 1</span>
+            <button onclick="nextSlide()" id="btnNext" class="px-4 py-2 bg-yellow-400 text-black font-bold rounded-full hover:bg-yellow-300 disabled:opacity-30 text-sm">Siguiente</button>
+        </div>
+    </div>
+
+    <!-- Main Slide Area -->
+    <div id="slideContainer" class="flex-1 flex items-center justify-center p-2 relative">
+        <!-- Content injected here by JS -->
+    </div>
+
+    <script>
+        const workout = {"title":"Glúteos de Acero: Transformación y Potencia","subtitle":"Un entrenamiento diseñado para esculpir y fortalecer tus glúteos al máximo.","slides":[{"title":"Calentamiento y Activación","exercises":[{"name":"Puente de Glúteos (Glute Bridge)","reps":"15-20","sets":3,"notes":"Eleva la cadera contrayendo los glúteos en la cima, sin hiperextender la zona lumbar.","id":"7145715e-071e-43f4-81db-e8319eb8e668","videoUrl":"https://drive.google.com/file/d/1UPNnUHLI1yChyU_2gi_i_hCqu0O-WYdM/view?usp=drive_link","isVideoLoading":false},{"name":"Caminata Lateral con Banda (Banded Side Walk)","reps":"10-12 pasos por lado","sets":3,"notes":"Mantén la banda tensa y las rodillas ligeramente flexionadas, sintiendo la activación en los glúteos medios.","id":"9ad788df-25b3-4561-b66e-65925861f0c4","videoUrl":"https://drive.google.com/file/d/1a0EUBlPHijF94ASOpRB8-3ln1uy1AkTp/view?usp=drive_link","isVideoLoading":false},{"name":"Pájaro-Perro (Bird-dog)","reps":"10-12 por lado","sets":2,"notes":"Realiza el movimiento de forma lenta y controlada, enfocándote en la estabilidad del core y la columna vertebral.","id":"cc6ac6e8-43b0-401e-9b26-3e284dbc91d0","videoUrl":"","isVideoLoading":false}],"id":"2fe9bd1d-0eca-45c2-95ce-5070644a47f8"},{"title":"Fuerza y Potencia Principal","exercises":[{"name":"Empuje de Cadera con Barra (Barbell Hip Thrust)","reps":"8-12","sets":4,"notes":"Empuja a través de los talones, contrayendo fuertemente los glúteos en la parte superior del movimiento. Baja con control.","id":"bc49a203-b468-459c-8565-be1298285002","videoUrl":"","isVideoLoading":false},{"name":"Peso Muerto Rumano con Mancuernas (Dumbbell RDL)","reps":"10-15","sets":4,"notes":"Mantén una ligera flexión en las rodillas y la espalda recta. Baja las mancuernas deslizando los glúteos hacia atrás hasta sentir un estiramiento profundo en los isquiotibiales.","id":"cf46bff6-8ee3-4795-9a02-bb95778ac7b4","videoUrl":"","isVideoLoading":false}],"id":"21bceeaa-db3b-4537-a3b6-f154c9520e80"},{"title":"Superserie de Desarrollo y Forma","exercises":[{"name":"Sentadilla Cáliz (Goblet Squat)","reps":"12-15","sets":3,"notes":"Mantén el pecho erguido y las rodillas alineadas con los dedos de los pies. Busca profundidad controlada.","id":"159dac2d-067f-4968-bece-ff07b23a3271","videoUrl":"","isVideoLoading":false},{"name":"Zancada Cruzada con Mancuernas (Dumbbell Curtsy Lunge)","reps":"10-12 por pierna","sets":3,"notes":"Cruza la pierna hacia atrás y hacia el lado, enfocándote en sentir el glúteo de la pierna de apoyo.","id":"f36ff5bc-f9f0-409f-9ebc-9f987ec0a4f2","videoUrl":"","isVideoLoading":false}],"id":"345f805b-e177-4c9a-9cc6-4feb4dc63c64"},{"title":"Aislamiento y Finalizador","exercises":[{"name":"Patada de Glúteo en Polea (Cable Glute Kickback)","reps":"12-15 por pierna","sets":3,"notes":"Aísla el glúteo, extendiendo la pierna hacia atrás con control. Evita arquear la espalda baja.","id":"b9909ecc-877f-4c4a-bb21-6471c6502a8b","videoUrl":"","isVideoLoading":false},{"name":"Máquina de Abducción Sentado (Seated Abduction Machine)","reps":"15-20","sets":3,"notes":"Realiza el movimiento de forma controlada, sintiendo la contracción en la parte externa de los glúteos. Haz una pausa breve en la máxima abducción.","id":"7ced602c-a5fb-49d3-8a6a-20c8b1bd5ee3","videoUrl":"","isVideoLoading":false}],"id":"d255d481-a0e6-44c8-b362-9077bfb90fe5"}]};
+        let currentIndex = 0;
+        let activeExerciseId = null; // Track selection within slide
+
+        function getEmbedUrl(url) {
+            if (!url) return null;
+            
+            // Google Drive Logic
+            const driveRegex = /drive\.google\.com\/file\/d\/([-_\w]+)/;
+            const driveMatch = url.match(driveRegex);
+            if (driveMatch) {
+                return "https://drive.google.com/file/d/" + driveMatch[1] + "/preview";
+            }
+
+            // YouTube Logic
+            const ytRegex = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+            const ytMatch = url.match(ytRegex);
+            if (ytMatch && ytMatch[2].length === 11) {
+                return "https://www.youtube.com/embed/" + ytMatch[2] + "?autoplay=1&mute=1&loop=1&playlist=" + ytMatch[2];
+            }
+            
+            return url; // Fallback for direct MP4 links
+        }
+
+        // renderSlide now accepts an optional specific exercise index to select
+        function renderSlide(index, specificExerciseIdx = null) {
+            currentIndex = index;
+            const slide = workout.slides[index];
+            const container = document.getElementById('slideContainer');
+            
+            // Determine active exercise
+            // 1. If user clicked a specific one, use that.
+            // 2. If not, find the first one with a video.
+            // 3. Fallback to the first exercise.
+            let activeExIndex = 0;
+            
+            if (specificExerciseIdx !== null) {
+                activeExIndex = specificExerciseIdx;
+            } else {
+                 // Default logic: find first with video
+                const firstWithVideoIdx = slide.exercises.findIndex(ex => ex.videoUrl);
+                activeExIndex = firstWithVideoIdx !== -1 ? firstWithVideoIdx : 0;
+            }
+            
+            const activeEx = slide.exercises[activeExIndex];
+            const videoUrl = activeEx.videoUrl;
+            const embedUrl = getEmbedUrl(videoUrl);
+
+            let mediaHtml = '';
+            if (embedUrl) {
+                if (embedUrl.includes('drive.google.com') || embedUrl.includes('youtube.com')) {
+                    // Use unique key/id to force refresh iframe on change
+                    mediaHtml = '<iframe key="' + embedUrl + '" src="' + embedUrl + '" class="w-full h-full object-cover" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+                } else {
+                     mediaHtml = '<video src="' + embedUrl + '" class="w-full h-full object-cover" controls playsinline loop autoplay muted></video>';
+                }
+            } else {
+                mediaHtml = '<div class="w-full h-full flex items-center justify-center bg-gray-900 text-gray-600 flex-col"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><p class="mt-2 text-sm">Sin video</p></div>';
+            }
+
+            // Generate Exercises HTML
+            const exercisesHtml = slide.exercises.map((ex, i) => {
+                const isActive = i === activeExIndex;
+                const textClass = isActive ? 'text-yellow-400' : 'text-white hover:text-yellow-200';
+                const numberClass = isActive ? 'text-yellow-400' : 'text-white/20';
+
+                return `
+                <div class="flex items-start gap-4 mb-6 group cursor-pointer" onclick="renderSlide(${index}, ${i})">
+                    <span class="text-4xl font-black ${numberClass} leading-none select-none transition-colors">${i + 1}</span>
+                    <div class="flex-1">
+                        <h4 class="text-xl font-bold ${textClass} leading-tight transition-colors border-b border-transparent">${ex.name}</h4>
+                        <div class="mt-1 flex items-center gap-3 text-gray-300 font-medium">
+                            <span class="text-yellow-200">${ex.reps} reps</span>
+                            <span class="text-gray-600">|</span>
+                            <span class="text-yellow-200">${ex.sets} series</span>
+                        </div>
+                        ${ex.notes ? '<p class="text-xs text-gray-500 mt-1 italic">' + ex.notes + '</p>' : ''}
+                    </div>
+                </div>
+            `}).join('');
+
+            container.innerHTML = `
+                <div class="w-full max-w-6xl aspect-video bg-black border border-gray-800 shadow-2xl flex overflow-hidden">
+                    <!-- Left: Video -->
+                    <div class="w-5/12 h-full bg-gray-900 relative border-r border-gray-800">
+                        ${mediaHtml}
+                         ${slide.exercises.length > 1 && embedUrl ? '<div class="absolute bottom-4 left-4 bg-black/70 px-3 py-1 rounded text-xs text-yellow-400 font-bold z-10 max-w-[90%] truncate">' + activeEx.name + '</div>' : ''}
+                    </div>
+                    <!-- Right: Content -->
+                    <div class="w-7/12 h-full p-8 flex flex-col justify-center relative overflow-y-auto">
+                        <div class="absolute top-6 right-8 w-16 h-16 rounded-full bg-yellow-400 text-black flex items-center justify-center text-4xl font-black shadow-lg">
+                            ${index + 1}
+                        </div>
+                        <div class="mb-6 pr-20">
+                            <h3 class="text-yellow-400 font-bold tracking-wider text-xs uppercase mb-1">TRAINER SLIDE</h3>
+                            <h2 class="text-2xl font-black text-white uppercase leading-tight">${slide.title}</h2>
+                        </div>
+                        <div>
+                            ${exercisesHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Update controls
+            document.getElementById('counter').innerText = (index + 1) + ' / ' + workout.slides.length;
+            document.getElementById('btnPrev').disabled = index === 0;
+            document.getElementById('btnNext').disabled = index === workout.slides.length - 1;
+        }
+
+        function nextSlide() {
+            if (currentIndex < workout.slides.length - 1) {
+                currentIndex++;
+                renderSlide(currentIndex); // Reset exercise selection to default
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderSlide(currentIndex); // Reset exercise selection to default
+            }
+        }
+
+        // Init
+        renderSlide(0);
+
+        // Keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
+  
